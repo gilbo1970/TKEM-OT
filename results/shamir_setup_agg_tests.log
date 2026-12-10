@@ -1,0 +1,25 @@
+PASS honest_5of3_all_responder_sets_match_library :: 30/30
+PASS honest_9of5_matches_library :: 
+PASS honest_13of7_matches_library :: 
+PASS individual_T_j_not_published_only_their_sum :: none of the 5 individual T_j (all 4 components) occurs among the published tau_l / projections; the public key equals sum_j T_j
+PASS corrupt_dealer_secret_alone_cannot_decrypt :: a corrupt dealer's own s_j (it never sees honest T_h, nothing to cancel) does not decrypt the aggregate key
+PASS dealer_sends_other_share_than_committed :: blamed=[1] expected=[1] (dealer 1 signed a share for 4 (key 0) differing from its commitment; blamed=[1])
+PASS dealer_committed_offpolynomial_sigma :: blamed=[1] expected=[1] (dispute resolved by opening; blamed=[1])
+PASS dealer_committed_offpolynomial_epsilon :: blamed=[1] expected=[1] (dispute resolved by opening; blamed=[1])
+PASS dealer_hides_inconsistency_in_mask :: blamed=[1] expected=[1] (dispute resolved by opening; blamed=[1])
+PASS receiver_lies_in_projection :: blamed=[2] expected=[2] (dispute resolved by opening; blamed=[2])
+PASS receiver_false_complaint :: blamed=[2] expected=[2] (complaint of 2 against 3 is false; blamed=[2])
+PASS party_publishes_wrong_tau :: blamed=[4] expected=[4] (tau inconsistency resolved by opening; blamed=[4])
+PASS party_withholds_round0 :: blamed=[1] expected=[1] (round 0: no reveal; blamed=[1])
+PASS large_e_dealer_breaks_availability_and_is_blamed_by_opening :: decryption fails 3/3; blamed after opening key 0: [2]
+PASS property_random_attacks_never_blame_honest :: 16 scenarios, 2 corrupt of 5; attempts [3, 2, 3, 2, 3, 2, 3, 2, 3, 3, 3, 2, 3, 2, 2, 3]
+PASS toy_exhaustive_masked_view_identical_for_different_secrets_t2 :: q=5,d=2,t=2,n=3,R=2: all 5^6 randomnesses enumerated; the full view (coalition shares + every published y_{l,r}) has IDENTICAL distribution for s=(0,0) and s=(2,3)
+PASS toy_negative_controls_have_distinguishing_power :: unmasked projections: distributions differ (leak); one mask scalar reused across rounds: distributions differ  => the test can detect leaks
+PASS toy_exhaustive_masked_view_identical_t3 :: q=3,d=2,t=3,n=5, coalition {1,2}: all 3^10 randomnesses enumerated; identical views
+PASS projection_soundness_bits :: R=16 rounds, <=1/q each: 187.2 bits per (dealer,key); after a union bound over 10^6 keys 167.3 bits (previous design: 128.4 / 108.4)
+PASS parameters_aggregate_only :: [{'n': 5, 't': 3, 'p': 24, 'fail_log2': -182.2, 'aggregate_instance_bits': 235.1}, {'n': 9, 't': 5, 'p': 14, 'fail_log2': -173.1, 'aggregate_instance_bits': 233.6}, {'n': 13, 't': 7, 'p': 10, 'fail_log2': -167.7, 'aggregate_instance_bits': 233.6}, {'n': 25, 't': 13, 'p': 6, 'fail_log2': -146.4, 'aggregate_instance_bits': 236.5}]  <- one instance only (sum of honest contributions): the weaker single-dealer instances are no longer public
+TOTAL 20 / 20
+
+real	0m24.029s
+user	0m26.012s
+sys	0m0.441s

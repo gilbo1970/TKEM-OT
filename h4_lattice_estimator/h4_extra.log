@@ -1,0 +1,10 @@
+768 3-of-5 CBD eta=1 core-SVP min=2^157.1 (dual_hybrid) {'usvp': 165.6, 'bdd': 166.4, 'bdd_hybrid': 166.4, 'bdd_mitm_hybrid': 265.2, 'dual': 171.7, 'dual_hybrid': 157.1}
+768 3-of-5 CBD eta=1 MATZOV min=2^179.3 (dual_hybrid) {'usvp': 189.0, 'bdd': 185.3, 'bdd_hybrid': 185.4, 'bdd_mitm_hybrid': 266.5, 'dual': 197.1, 'dual_hybrid': 179.3}
+e-zero guess g=0: LWE(1024,1024) cost 2^179.2, P=2^-0.0, effective 2^179.2
+e-zero guess g=32: LWE(992,992) cost 2^172.4, P=2^-6.2, effective 2^178.5
+e-zero guess g=64: LWE(960,960) cost 2^166.4, P=2^-12.3, effective 2^178.8
+e-zero guess g=96: LWE(928,928) cost 2^159.5, P=2^-18.5, effective 2^178.0
+e-zero guess g=128: LWE(896,896) cost 2^153.1, P=2^-24.7, effective 2^177.7
+e-zero guess g=192: LWE(832,832) cost 2^140.2, P=2^-37.0, effective 2^177.2
+e-zero guess g=256: LWE(768,768) cost 2^128.2, P=2^-49.3, effective 2^177.5
+done

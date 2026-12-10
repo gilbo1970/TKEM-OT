@@ -1,0 +1,25 @@
+PASS honest_5of3_all_10_responder_sets_match_library :: 10/10 responder sets give the key produced by the unmodified MLKEM1024 sender; 1 attempt
+PASS honest_9of5_matches_library :: setup 2.8s in pure Python, per-party share per key = 1536 bytes
+PASS honest_13of7_matches_library :: 
+PASS coalition_t_minus_1_cannot_decrypt :: decryption with the t-1 corrupt shares only gives a wrong key
+PASS NAIVE_setup_rogue_cancel_succeeds :: one corrupt dealer: all checks (polynomial, T-relation) PASS, pool accepted; the adversary alone decrypts 2/2 keys; the honest parties' decryption fails ([False, False]). The cancelling e* is large but nobody checks smallness in setup
+PASS commit_reveal_blocks_rogue_cancel :: revealed T does not match its commitment; blamed=[1]
+PASS restart_after_rogue_gives_honest_pool :: 2 attempts; party 1 replaced; log=['attempt 1: revealed T does not match its commitment; blamed=[1]']
+PASS dealer_sends_other_share_than_committed :: blamed=[1] expected=[1]  (dealer 1 signed a share for 4 (key 0) that differs from its commitment; blamed=[1])
+PASS dealer_commits_offpolynomial_share :: blamed=[1] expected=[1]  (dispute resolved by opening; blamed=[1])
+PASS dealer_tries_to_hide_inconsistency_with_mask :: blamed=[1] expected=[1]  (dispute resolved by opening; blamed=[1])
+PASS receiver_lies_in_projection_honest_dealer :: blamed=[2] expected=[2]  (dispute resolved by opening; blamed=[2])
+PASS receiver_false_complaint :: blamed=[2] expected=[2]  (complaint of 2 against 3 is false (signed share matches commitment); blamed=[2])
+PASS dealer_withholds_reveal :: blamed=[1] expected=[1]  (reveal withheld; blamed=[1])
+PASS party_withholds_round0 :: blamed=[1] expected=[1]  (round 0: no reveal; blamed=[1])
+PASS large_e_dealer_passes_setup_but_breaks_every_key :: setup accepted at attempt 1; decryption fails on 3/3 keys -> availability attack only
+PASS sample_test_then_open_blames_large_e_dealer :: blamed after opening key 0: [2]
+PASS property_random_attacks_never_blame_honest_and_end_honest :: 14 random scenarios with t-1=2 corrupt parties, attempts per scenario [2, 3, 3, 2, 2, 3, 3, 3, 3, 2, 3, 3, 3, 3], blamed ever: [1, 2, 3, 4, 5]
+PASS projections_v1_leaked_B_times_s_and_v2_does_not :: unmasked: interpolation returned all 12 linear forms of the secret exactly; masked: 0/12 equal to <B_r,s> (each one is hidden by a fresh uniform <B_r,mu>)
+PASS projection_soundness_bits :: old m=8: 93.6 bits (expert was right); new: 12 rounds of (<=2/q) = 128.4 bits (c exceptional or B_r in kernel); Z-check 12 rows = 140.4 bits
+PASS parameters_shamir_variant_effective_security :: [{'n': 5, 't': 3, 'p': 24, 'fail_log2': -182.2, 'sum_bits': 235.1, 'single_dealer_bits': 204.1, 'effective_bits': 205.7}, {'n': 9, 't': 5, 'p': 14, 'fail_log2': -173.1, 'sum_bits': 233.6, 'single_dealer_bits': 167.0, 'effective_bits': 169.3}, {'n': 13, 't': 7, 'p': 10, 'fail_log2': -167.7, 'sum_bits': 233.6, 'single_dealer_bits': 138.2, 'effective_bits': 141.0}]  <- effective = min(sum instance, t independent single-dealer instances); n=13 falls to ~141 (own estimator)
+TOTAL 20 / 20
+
+real	0m29.572s
+user	0m30.763s
+sys	0m0.733s

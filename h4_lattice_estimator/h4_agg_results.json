@@ -1,0 +1,46 @@
+[
+ {
+  "n": 5,
+  "t": 3,
+  "p": 24,
+  "var": 0.562,
+  "P0": 0.579,
+  "coreSVP": 221.9,
+  "coreSVP_attack": "dual_hybrid",
+  "MATZOV": 242.3,
+  "MATZOV_attack": "dual_hybrid"
+ },
+ {
+  "n": 9,
+  "t": 5,
+  "p": 14,
+  "var": 0.547,
+  "P0": 0.603,
+  "coreSVP": 221.1,
+  "coreSVP_attack": "dual_hybrid",
+  "MATZOV": 241.6,
+  "MATZOV_attack": "dual_hybrid"
+ },
+ {
+  "n": 13,
+  "t": 7,
+  "p": 10,
+  "var": 0.547,
+  "P0": 0.609,
+  "coreSVP": 221.1,
+  "coreSVP_attack": "dual_hybrid",
+  "MATZOV": 241.6,
+  "MATZOV_attack": "dual_hybrid"
+ },
+ {
+  "n": 25,
+  "t": 13,
+  "p": 6,
+  "var": 0.609,
+  "P0": 0.587,
+  "coreSVP": 224.6,
+  "coreSVP_attack": "dual_hybrid",
+  "MATZOV": 245.1,
+  "MATZOV_attack": "dual_hybrid"
+ }
+]

@@ -1,0 +1,22 @@
+{
+ "core_key_is_the_fips203_keygen_output": {
+  "ok": true,
+  "detail": "ek from my FIPS 203 KeyGen equals the one the cryptography library derives from the same seed (3 seeds)"
+ },
+ "core_matches_library_for_n_up_to_25": {
+  "ok": true,
+  "detail": "[(3, 2, '6/6'), (5, 3, '6/6'), (9, 5, '6/6'), (13, 7, '6/6'), (25, 13, '6/6')]"
+ },
+ "core_t_minus_1_shares_do_not_decrypt": {
+  "ok": true,
+  "detail": "decryption with only t-1 contributions yields a wrong key"
+ },
+ "coalition_view_independent_of_secret_exhaustive": {
+  "ok": true,
+  "detail": "(q=7,t=3) and (q=5,t=4): the t-1 shares have the identical distribution for every secret => the coalition's share view can be simulated from nothing; with no decryption queries the game equals ML-KEM's own IND-CCA2 game"
+ },
+ "ONE_QUERY_LEAK_adversarial_ciphertext_reveals_s0": {
+  "ok": true,
+  "detail": "one partial-decryption round on c*=(u0,0,0,0,v=0) lets the combiner solve s_0 EXACTLY (256 NTT coefficients, 1/4 of the key). So a key must only ever be opened for the legitimate ciphertext (authentication + binding of H(c)) and is burned afterwards; residual secrecy of the burned key = MLWE with 3 of 4 secret components"
+ }
+}

@@ -1,0 +1,10 @@
+TKEM-OT research prototype
+Copyright 2026 Gilboa Gal
+
+This product includes software developed by Gilboa Gal with the assistance
+of an AI assistant (Claude, Anthropic).
+
+If you use or build on this work, please cite:
+  Gilboa Gal, "TKEM-OT: One-Round Threshold Decapsulation for Unmodified
+  ML-KEM Senders via One-Time Keys", Cryptology ePrint Archive, 2026.
+  https://github.com/gilbo1970/TKEM-OT

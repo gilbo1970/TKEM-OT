@@ -1,0 +1,366 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{observation}{Observation}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Zq}{\mathbb{Z}_q}
+\newcommand{\Rq}{R_q}
+\newcommand{\NTT}{\mathrm{NTT}}
+\newcommand{\iNTT}{\mathrm{NTT}^{-1}}
+\newcommand{\ek}{\mathsf{ek}}
+\newcommand{\Hh}{\mathsf{H}}
+\newcommand{\Gg}{\mathsf{G}}
+
+\title{TKEM-OT: One-Round Threshold Decapsulation for Unmodified ML-KEM Senders via One-Time Keys\\[4pt]
+\large A work-in-progress report with open problems (no security proof)}
+\author{Gilboa Gal\\ Independent researcher\\ \texttt{gilboag@gmail.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe TKEM-OT, a prototype threshold key-encapsulation mechanism whose public keys are standard
+ML-KEM (FIPS~203) encapsulation keys and whose ciphertexts are produced by an unmodified FIPS~203 sender.
+Threshold decapsulation takes one round and reconstructs $w = v - s^{\top}u$ exactly by Shamir/Lagrange
+interpolation over $\Zq$, with no noise flooding and no multi-party computation of the Fujisaki--Okamoto
+(FO) check, which the combiner performs by re-encryption under the public key. This is possible only because
+every key is opened for exactly one ciphertext and then destroyed (``one-time keys''); we show that a single
+partial decryption of an adversarial ciphertext already reveals one secret component exactly, so the one
+opening must be authorised and bound to the sender's ciphertext. We present a trusted-dealer core, a
+distributed setup in which each party deals a small contribution with Shamir sharing and only aggregate values
+are published (checked with masked random projections and an abort-and-blame procedure), and two superseded
+designs that motivated it. All results are experimental: a Python reference implementation interoperates with
+the \texttt{cryptography} library's ML-KEM-1024 for up to 25 parties, 82 attack and consistency tests pass,
+decryption failure is computed by exact convolution, and the coalition's lattice problem is estimated with the
+lattice-estimator. There is no security proof. We list ten open problems, starting with the definition of the
+authorised-opening game. The author is not a cryptographer, and the design, code and text were developed with
+an AI assistant; every claim should be treated as a hypothesis to be refuted.
+\end{abstract}
+
+\section{Introduction}
+
+Threshold decryption for lattice schemes faces two obstacles. First, a partial decryption $s_l^{\top}u$ is an
+exact linear function of the secret share, so repeated queries on one key leak the key; the standard fix adds
+large ``flooding'' noise, which does not fit the tight failure budget of ML-KEM's modulus $q=3329$. Second,
+ML-KEM's IND-CCA security rests on the FO transform, whose re-encryption check and implicit rejection look like
+they need the secret. Approaches that keep full ML-KEM compatibility therefore run decapsulation inside generic
+MPC, at a cost of 145, 218 and 290 rounds for ML-KEM-512/768/1024 in recent work~\cite{TaLiuChauWang26};
+lattice threshold KEMs designed from scratch, such as Amber~\cite{Amber26,BLdPP26}, avoid MPC but are not
+ML-KEM compatible.
+
+TKEM-OT starts from a simple observation. If a key is decapsulated only once, the leakage of exact partial
+decryptions stops mattering after that opening, because the key is never used again. Shamir shares of the
+secret then give \emph{exact} threshold decryption, and the FO check needs only public data: the combiner
+re-encrypts the recovered message under $\ek$ and compares. The price is a different usage model: a sender
+fetches a fresh one-time key from a published pool for every encapsulation, much like one-time prekeys in
+messaging protocols.
+
+\paragraph{What this report contains.}
+\begin{itemize}[nosep]
+  \item The construction in layers (Section~\ref{sec:core} and~\ref{sec:dist}): a trusted-dealer \emph{Core}
+  whose key is a genuine FIPS~203 key, and a \emph{distributed, aggregate-only} setup with small contributions,
+  masked projections and abort-and-blame.
+  \item A concrete attack showing why the single opening must be authenticated (Observation~\ref{obs:leak}),
+  and two attacks on earlier setup designs (rogue keys; leaking projections) that shaped the current one.
+  \item Experimental evidence (Section~\ref{sec:experiments}): interoperability with an unmodified library
+  sender, exhaustive simulator checks on toy parameters, failure probabilities by exact convolution, and
+  lattice-estimator runs (Section~\ref{sec:estimates}).
+  \item Ten open problems (Section~\ref{sec:open}).
+\end{itemize}
+
+\paragraph{What it does not contain.} There is no security proof, no formal definition of the authorised
+opening, and no constant-time implementation. The numbers in this report are estimates and test results, not
+proven security levels.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\paragraph{ML-KEM.} We use FIPS~203~\cite{FIPS203} notation: $\Rq=\Zq[X]/(X^{256}+1)$, $q=3329$, module rank $k$
+($k=4$ for ML-KEM-1024, with $\eta_1=\eta_2=2$, $d_u=11$, $d_v=5$). K-PKE key generation samples a matrix
+$\hat A\in\Rq^{k\times k}$ from a seed $\rho$, small $s,e\in\Rq^k$, and publishes $\ek = \mathrm{Encode}_{12}(\hat t)\,\|\,\rho$
+with $\hat t=\hat A\circ \NTT(s) + \NTT(e)$. Encryption of a 32-byte message $m$ with randomness $r$ outputs
+$c=(u,v)$, compressed. Decryption computes $w = v - \iNTT(\hat s^{\top}\circ \NTT(u))$ and rounds each coefficient.
+ML-KEM.Encaps derives $(K,r)=\Gg(m\,\|\,\Hh(\ek))$ and encrypts $m$ with $r$. ML-KEM.Decaps recovers $m'$,
+recomputes $(K',r')$, re-encrypts, and returns $K'$ if the result equals $c$ (implicit rejection otherwise).
+
+\paragraph{Shamir sharing over $\Zq$.} A vector $x\in\Zq^N$ is shared with threshold $t$ by sampling, for each
+coordinate, a random polynomial of degree $t-1$ with constant term equal to that coordinate; party $l$ receives the
+evaluations at $l$. Any $t$ shares determine $x$ through Lagrange coefficients $\lambda_l$, and any $t-1$ shares are
+independent of $x$. Because decryption is linear in $\hat s$, sharing $\hat s$ coordinate-wise in the NTT domain
+makes $\sum_{l\in R}\lambda_l\,\iNTT(\hat s_l^{\top}\circ\hat u) = \iNTT(\hat s^{\top}\circ\hat u)$ exactly.
+Throughout, $n=2t-1$ parties and a static adversary corrupting at most $t-1$ of them.
+
+\section{The Core layer: trusted dealer, genuine ML-KEM keys}
+\label{sec:core}
+
+\paragraph{Key generation.} A trusted dealer runs FIPS~203 KeyGen and Shamir-shares $\hat s$ among $n$ parties.
+The public key is unchanged: it is a genuine ML-KEM-1024 key, byte for byte the one the \texttt{cryptography}
+library derives from the same seed.
+
+\paragraph{Decapsulation (one round).} The combiner sends $(i,c)$ to a responder set $R$ with $|R|\ge t$. Party
+$l$ returns $d_l = \iNTT(\hat s_l^{\top}\circ \NTT(u))$. The combiner computes
+\[
+w = v - \sum_{l\in R}\lambda_l\, d_l,\qquad m' = \mathrm{Encode}_1(\mathrm{Compress}_1(w)),\qquad (K',r')=\Gg(m'\,\|\,\Hh(\ek)),
+\]
+re-encrypts $m'$ under $\ek$ with $r'$, and outputs $K'$ if the result equals $c$ and $\perp$ otherwise
+(explicit rejection). Reconstruction is exact, so decryption failure is that of ML-KEM itself.
+
+\paragraph{Coalition view without queries.} A coalition of $t-1$ parties sees $t-1$ Shamir shares, whose joint
+distribution is independent of $\hat s$. Without decryption queries, its view can therefore be simulated from
+the public key alone, and the game reduces to ML-KEM's own IND-CCA game. (We checked the share-independence
+exhaustively over small fields; this is the only step we consider close to a proof.)
+
+\begin{observation}[One-query leak]\label{obs:leak}
+Let the combiner obtain partial decryptions from $t$ parties for the adversarial ciphertext
+$c^*=(u_0,0,\dots,0;\ v=0)$ with $u_0\in\Rq$ uniform. Then it learns $u_0\cdot s_0\in\Rq$, and since the NTT-domain
+product acts on coefficient pairs, solving one $2\times 2$ linear system per pair recovers the secret component
+$\hat s_0$ exactly (256 coefficients, a quarter of the ML-KEM-1024 secret).
+\end{observation}
+This is demonstrated in the test suite. It means that partial decryptions must never be released for a
+ciphertext other than the one the sender produced, even though the FO check rejects $c^*$: the check runs
+\emph{after} the partials are released. Hence:
+
+\paragraph{Usage rules (specified informally, not proven).}
+\begin{enumerate}[nosep]
+  \item \emph{Authorisation.} Each key index $i$ is leased to one recipient; parties answer only requests signed
+  (ML-DSA) by the leaseholder over $(\mathsf{pid}, i, \Hh(c))$.
+  \item \emph{Binding and burn.} A party answers at most one ciphertext per index (identified by $\Hh(c)$),
+  caches the answer for an idempotent retry, and then erases its share of key $i$.
+  \item \emph{Consistency across parties.} With local burn state only (mode A), two parties can be asked about two
+  different ciphertexts. Mode B requires, before any partial is released, signed burn receipts on $(i,\Hh(c))$
+  from a quorum of $q\ge\lceil (n+t)/2\rceil$ parties; two quorums share at least $t$ parties, hence an honest one.
+  This was tested against a rollback of one party in the legacy implementation, not proven.
+\end{enumerate}
+Burn rules and mode B are implemented in the legacy reference code (Section~\ref{sec:legacy}), not yet in the
+Shamir-based code.
+
+\section{Distributed setup without a dealer (aggregate-only)}
+\label{sec:dist}
+
+Without a trusted dealer the key cannot be a genuine FIPS~203 key; instead every party contributes a small
+secret. Let $\chi_p$ be the ternary distribution with $\Pr[\pm 1]=p/256$ each, sampled byte-wise.
+
+\paragraph{Dealing.} For each key $i$, every party $j$ samples $s_j,e_j\leftarrow\chi_p^{k\cdot 256}$ and
+Shamir-shares $\hat s_j$ and $\hat e_j$ coordinate-wise (degree $t-1$), together with $R$ uniform mask scalars
+$\mu_{j,1},\dots,\mu_{j,R}$. Each share is sent in a signed private message and its hash is published as a
+commitment. A receiver whose share does not match the commitment complains; the signature decides whether the dealer
+or the complainant is blamed.
+
+\paragraph{Masked projections (degree check).} After all signed shares exist, public rows $B_1,\dots,B_R$ are
+derived by hashing the signatures. For every dealer $j$, key $i$ and round $r$, each receiver $l$ publishes
+\[
+y_{j,l,r} = \langle B_r,\ \sigma_{j,l}\,\|\,\varepsilon_{j,l}\rangle + \mu_{j,l,r},
+\]
+and everyone checks that $(y_{j,l,r})_l$ lies on a polynomial of degree $t-1$. A dealer whose shares are not on one
+polynomial passes a round with probability at most $1/q$; with $R=16$ this gives $16\log_2 q\approx 187$ bits
+per (dealer, key), or about 167 bits after a union bound over $10^6$ keys. The fresh mask hides the value at $0$,
+$\langle B_r, s_j\|e_j\rangle + \mu_{j,0,r}$. An earlier design without masks leaked these linear forms of
+the secret exactly, by interpolation. Disputes are resolved by opening the committed shares, and the run is
+discarded.
+
+\paragraph{Aggregation.} Party $l$ holds $\sigma_l=\sum_j\sigma_{j,l}$ and $\varepsilon_l=\sum_j\varepsilon_{j,l}$
+and publishes $\tau_l=\hat A_i\sigma_l+\varepsilon_l$. Since $U(X)=\hat A_i S(X)+E(X)$ has degree $t-1$, all $n$ values
+$\tau_l$ must lie on one polynomial; the public key is $\ek_i=\mathrm{Encode}_{12}(U(0))\,\|\,\rho_i$, with
+$U(0)=\hat A_i\,s+e$ for $s=\sum_j s_j$, $e=\sum_j e_j$, and $\rho_i$ derived per key from round-0 randomness of
+all parties. Individual contributions $\hat A_i s_j+e_j$ are never published, so a corrupt dealer cannot choose its
+contribution to cancel honest ones (the rogue-key attack that broke an earlier design). Any inconsistency leads to
+an abort that blames at least one corrupt party, which is replaced before a restart; with at most $t-1$ corrupt
+parties there are at most $t-1$ restarts.
+
+\paragraph{What is not checked.} Smallness of $s_j,e_j$ is not verified during setup. A dealer with a large
+contribution makes every key fail to decrypt, which is caught by test decryptions and blamed by opening one key.
+Whether a large contribution can also hurt \emph{confidentiality} is open (Problem~3).
+
+\paragraph{The coalition's lattice problem.} A coalition of $t-1$ parties knows its own contributions and $t-1$
+aggregate shares, which carry no information about the rest. After subtracting what it knows it faces one
+MLWE instance whose secret and error are sums of $n-(t-1)=t$ honest contributions, each coefficient distributed
+as a sum of $t$ independent $\chi_p$ values (variance $2tp/256$).
+
+\section{Security estimates}
+\label{sec:estimates}
+
+\paragraph{Decryption failure.} The noise $e^{\top}r - s^{\top}(e_1+\Delta u)+e_2+\Delta v$ is computed exactly
+per coefficient by discrete convolution, including the exact compression-error distributions, and the per-message
+failure is bounded by $256\cdot\Pr[|N|>q/4]$. The same code reproduces the published ML-KEM-512/768/1024
+figures to within 0.4 bits. For the distributed layer with $n=5$, $p=24/256$ it gives $2^{-182.2}$ (and
+$2^{-173.1}$ for $n=9$, $p=14$; $2^{-167.7}$ for $n=13$, $p=10$). The failure probability of the Core layer is
+that of ML-KEM.
+
+\paragraph{Lattice estimates.} We ran the lattice-estimator~\cite{APS15} (\texttt{malb/lattice-estimator},
+commit \texttt{67e4e7d}, 27 November 2026) with every attack it implements, in two cost models: ADPS16
+core-SVP ($0.292\beta$) and the default MATZOV model. As calibration, ML-KEM itself obtains 115.5 / 174.3 / 241.8
+bits (core-SVP) and 139.7 / 196.4 / 262.0 (MATZOV) for the 512 / 768 / 1024 parameter sets, the minimum being the
+dual-hybrid attack in each case. Table~\ref{tab:agg} gives the coalition instance of the distributed layer, with
+the sum of $t$ ternary contributions modelled as a discrete Gaussian of the same variance.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Parties & $p$ & $\Pr[\text{coef}=0]$ & own estimator & core-SVP & MATZOV & best attack\\
+\midrule
+3 of 5   & 24/256 & 0.58 & 235.1 & 221.9 & 242.3 & dual hybrid\\
+5 of 9   & 14/256 & 0.60 & 233.6 & 221.1 & 241.6 & dual hybrid\\
+7 of 13  & 10/256 & 0.61 & 233.6 & 221.1 & 241.6 & dual hybrid\\
+13 of 25 & 6/256  & 0.59 & 236.5 & 224.6 & 245.1 & dual hybrid\\
+\bottomrule
+\end{tabular}
+\caption{Coalition instance of the distributed layer, ML-KEM-1024 dimensions ($n=1024$, $m=1024$, $q=3329$).
+Logarithm of the estimated cost.}
+\label{tab:agg}
+\end{table}
+
+\noindent Caveats: (i) about 58--61\% of the coefficients are zero, and the Gaussian model does not let the
+estimator exploit this sparsity, so the true figure may be somewhat lower; (ii) the dual-hybrid estimates rest on
+heuristics that have been questioned~\cite{DP23}, which affects ML-KEM in the same way; (iii) multi-target attacks
+over a pool of keys and the information published during setup are not included. The author's own estimator was
+about 13 bits optimistic here, and in the opposite direction by 33 bits on one legacy configuration, which is why
+only the lattice-estimator numbers should be quoted.
+
+\section{Superseded designs}
+\label{sec:legacy}
+
+\paragraph{Replicated seeds.} The first design shared seeds $k_S$ for every subset $S$ of size $n-t+1$
+(replicated secret sharing). Each key's secret was the sum of $M=\binom{n}{t-1}$ pseudorandom ternary components,
+derived non-interactively, with GGM puncturing for forward secrecy. Its weaknesses: the noise budget limits it to
+$n\le 5$ (failure $2^{-138}$ at $3$-of-$5$, $p=16/256$, but $2^{-53}$ at 4-of-7), and the coalition faces a
+single sparse ternary component. The lattice-estimator gives 179.2 bits (core-SVP) and 200.2 (MATZOV) for the
+3-of-5 configuration. Taking into account that the secret's weight is binomial, an attacker who targets low-weight
+keys in a pool of $2^{20}$ keys reduces this to about 173.5 bits. Guessing zeros in the (also sparse) error reduces
+it to about 177.2 bits; we did not compute the combination. The reference code for this design includes request
+authentication, burn, GGM puncturing, mode~B burn receipts, a rogue-key attack on naive pool construction (two
+corrupt parties decrypted 3 of 3 keys) and the agreement check that blocks it, and known-answer vectors.
+
+\paragraph{Shamir with public contributions.} A first Shamir design published each dealer's $\hat A s_j+e_j$. With
+commit-reveal it resisted rogue keys, but every single-dealer contribution became a separate, weaker MLWE
+instance. By the author's estimator these instances had about 204, 167 and 138 bits for 5, 9 and 13 parties. This
+motivated the aggregate-only design.
+
+\section{Experimental validation}
+\label{sec:experiments}
+
+All experiments use a pure-Python implementation of FIPS~203, which reproduces the library's public keys from
+the same seed. The sender is always the unmodified ML-KEM-1024 \texttt{encapsulate} of the Python
+\texttt{cryptography} package (version 51.0.1).
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+Suite & Result & Main content\\
+\midrule
+Core & 5/5 & library interoperability for $n=3,5,9,13,25$; $t-1$ shares fail; exhaustive share independence on
+toy fields; one-query leak (Observation~\ref{obs:leak})\\
+Distributed, aggregate-only & 20/20 & interoperability for 3-of-5 (all responder sets), 5-of-9, 7-of-13;
+individual contributions never appear in the transcript; correct blame for 8 single-party misbehaviours; 16 random
+scenarios with 2 of 5 corrupt parties never blame an honest party; exhaustive simulator test on toy parameters,
+with negative controls (unmasked and reused masks are distinguishable)\\
+Shamir, public contributions & 20/20 & rogue-key cancellation succeeds without commit-reveal and is blocked with
+it; projection leak of the unmasked design\\
+Replicated seeds & 37/37 & 3 further records are notes, not tests; see Section~\ref{sec:legacy}\\
+\bottomrule
+\end{tabularx}
+\caption{Test suites (82 tests). The suites run in under a minute each.}
+\end{table}
+
+The exhaustive simulator test enumerates all randomness of the masked-projection phase over small fields
+($q=5$, $t=2$, $n=3$ and $q=3$, $t=3$, $n=5$) and checks that the coalition's full view has the identical
+distribution for two different honest secrets. It is evidence for the hiding argument of the projections, not a
+proof for real parameters.
+
+\section{Open problems}
+\label{sec:open}
+
+In the order we would attack them:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Define and prove the authorised-opening game.} Who may request an opening, how $\Hh(c)$ is bound
+  to the sender, and what the burn quorum guarantees under rollback of honest parties.
+  \item \textbf{Prove the Core layer} step by step: active coalition with an honest combiner, independence of
+  one-time keys, then the authorised opening. The explicit-rejection FO variant is covered in the ROM
+  by~\cite{HHK17}; its QROM treatment~\cite{DFMS21,HHM22} must be checked for this setting.
+  \item \textbf{Large malicious contributions.} Can a contribution that is not small hurt confidentiality, for
+  example through decryption failures that depend on the honest part? Prove it cannot, or add range proofs.
+  \item \textbf{Simulate the full setup transcript}, including the published aggregate values $\tau_l$,
+  commitments and signatures, not only the projections.
+  \item \textbf{Lattice estimates for the exact aggregate distribution}, including sparsity-aware hybrid and
+  combinatorial attacks, multi-target attacks over the pool, and the setup transcript.
+  \item \textbf{An independent computation of the decryption-failure probability}, including dependence between
+  coefficients and compression errors.
+  \item \textbf{Robust decryption}: the FO check detects a wrong partial but does not identify the liar.
+  \item \textbf{State, erasure and forward secrecy}: per-key shares (about 1.5\,KB per party) rely on secure
+  erasure; proactive refresh, adaptive corruption and asynchrony are not addressed.
+  \item \textbf{Positioning} against threshold KEM/PKE work~\cite{Amber26,BLdPP26,Adamas26,HKMNS26,MS23,BS23,CLW25,ZZHLH26,TaLiuChauWang26}
+  and one-time prekeys.
+  \item \textbf{Efficiency}: setup costs on the order of $n^2$ messages of a few kilobytes per key; rolling pools
+  and batch verification are untested.
+\end{enumerate}
+
+\section{Related work}
+
+Amber~\cite{Amber26,BLdPP26} is a family of IND-CCA lattice threshold KEMs aimed at the NIST threshold call; it is
+not ML-KEM compatible. Adamas~\cite{Adamas26} gives one-round lattice threshold KEM/PKE under adaptive corruptions.
+Hwang et al.~\cite{HKMNS26} prove threshold Regev PKE from adaptive hint-MLWE, non-interactively and with CCA
+security. Micciancio and Suhl~\cite{MS23}, Boudgoust and Scholl~\cite{BS23}, Pilvi~\cite{CLW25} and Zhang et
+al.~\cite{ZZHLH26} study threshold decryption from lattices with polynomial modulus. Ta et al.~\cite{TaLiuChauWang26}
+keep full ML-KEM compatibility through MPC (145/218/290 rounds) and are the natural baseline for round count. For
+ephemeral keys, IND-1CCA or even IND-CPA security can suffice in protocols such as TLS~1.3~\cite{ZJZ24}. We are not
+aware of prior work combining exact Shamir decryption with one-time ML-KEM keys, but our literature search was
+limited.
+
+\section{Disclosure and artifacts}
+
+\paragraph{AI assistance.} The design, code and text were produced in conversation with an AI assistant (Claude,
+Anthropic) by an author who is not a cryptographer, with comments from two informal external readers. Several
+mistakes were found and corrected along the way, among them an unsound public-contribution design, a projection
+design that leaked linear forms of the secret, and a wrong claim that large secrets only cause denial of service.
+Errors of the same kind may remain.
+
+\paragraph{Artifacts.} The reference implementation, all test suites, their results, known-answer vectors and the
+lattice-estimator scripts are available at \url{https://github.com/gilbo1970/TKEM-OT}.
+
+\begin{thebibliography}{99}\small
+\bibitem{Amber26} K.~Boudgoust, R.~del Pino, O.~Lapiha, T.~Prest. \emph{Amber: a Family of Efficient Lattice-Based
+IND-CCA Threshold KEMs}. Preview writeup for the NIST Threshold Call, v0.1, 2026.
+\bibitem{BLdPP26} K.~Boudgoust, O.~Lapiha, R.~del Pino, T.~Prest. \emph{IND-CCA Lattice Threshold KEM under 30
+KiB}. Cryptology ePrint Archive, Paper 2026/021.
+\bibitem{Adamas26} S.~Liu, S.~Han, Y.~Zhang, Y.~Zhou. \emph{Adamas: One-Round Lattice-Based Threshold KEM and PKE
+under Adaptive Corruptions}. Preview writeup for the NIST Threshold Call, v0.1, 2026.
+\bibitem{HKMNS26} Y.~Hwang, S.~Katsumata, S.~Min, G.~Niot, Y.~Song. \emph{Proving Threshold Regev PKE from
+Adaptive Hint-MLWE: Efficient, Non-interactive, and CCA Secure}. Cryptology ePrint Archive, Paper 2026/1585.
+\bibitem{TaLiuChauWang26} T.-A.~Ta, D.~Liu, S.~Chau, J.~Wang. \emph{Threshold Key Encapsulation Mechanisms via
+MPC: ML-KEM Compatibility and Optimization}. Cryptology ePrint Archive, Paper 2026/2220.
+\bibitem{MS23} D.~Micciancio, A.~Suhl. \emph{Simulation-Secure Threshold PKE from LWE with Polynomial Modulus}.
+Cryptology ePrint Archive, Paper 2023/1728.
+\bibitem{BS23} K.~Boudgoust, P.~Scholl. \emph{Simple Threshold (Fully Homomorphic) Encryption From LWE With
+Polynomial Modulus}. Cryptology ePrint Archive, Paper 2023/016.
+\bibitem{CLW25} V.~Cini, R.~W.~F.~Lai, I.~K.~Y.~Woo. \emph{Pilvi: Lattice Threshold PKE with Small Decryption
+Shares and Improved Security}. Cryptology ePrint Archive, Paper 2025/1691.
+\bibitem{ZZHLH26} Y.~Zhang, Y.~Zhou, S.~Han, S.~Liu, X.~Huang. \emph{Adaptively CCA-Secure Threshold Decryption
+from Lattices with Polynomial Modulus}. Cryptology ePrint Archive, Paper 2026/1627.
+\bibitem{ZJZ24} B.~Zhou, H.~Jiang, Y.~Zhao. \emph{CPA-secure KEMs are also sufficient for Post-Quantum TLS 1.3}.
+Cryptology ePrint Archive, Paper 2024/1360.
+\bibitem{HHK17} D.~Hofheinz, K.~H\"ovelmanns, E.~Kiltz. \emph{A Modular Analysis of the Fujisaki-Okamoto
+Transformation}. Cryptology ePrint Archive, Paper 2017/604.
+\bibitem{DFMS21} J.~Don, S.~Fehr, C.~Majenz, C.~Schaffner. \emph{Online-Extractability in the Quantum
+Random-Oracle Model}. Cryptology ePrint Archive, Paper 2021/280.
+\bibitem{HHM22} K.~H\"ovelmanns, A.~H\"ulsing, C.~Majenz. \emph{Failing gracefully: Decryption failures and the
+Fujisaki-Okamoto transform}. Cryptology ePrint Archive, Paper 2022/365.
+\bibitem{APS15} M.~R.~Albrecht, R.~Player, S.~Scott. \emph{On the concrete hardness of Learning with Errors}.
+Cryptology ePrint Archive, Paper 2015/046. Software: \url{https://github.com/malb/lattice-estimator}.
+\bibitem{DP23} L.~Ducas, L.~Pulles. \emph{Does the Dual-Sieve Attack on Learning with Errors even Work?}
+Cryptology ePrint Archive, Paper 2023/302.
+\bibitem{FIPS203} NIST. \emph{FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard}. 2024.
+\end{thebibliography}
+\end{document}

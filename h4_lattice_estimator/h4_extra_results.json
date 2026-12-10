@@ -1,0 +1,55 @@
+{
+ "cbd1_768_core-SVP": {
+  "usvp": 165.6,
+  "bdd": 166.4,
+  "bdd_hybrid": 166.4,
+  "bdd_mitm_hybrid": 265.2,
+  "dual": 171.7,
+  "dual_hybrid": 157.1
+ },
+ "cbd1_768_MATZOV": {
+  "usvp": 189.0,
+  "bdd": 185.3,
+  "bdd_hybrid": 185.4,
+  "bdd_mitm_hybrid": 266.5,
+  "dual": 197.1,
+  "dual_hybrid": 179.3
+ },
+ "error_zero_guess": {
+  "0": {
+   "cost": 179.2,
+   "log2_P": -0.0,
+   "effective": 179.2
+  },
+  "32": {
+   "cost": 172.4,
+   "log2_P": -6.2,
+   "effective": 178.5
+  },
+  "64": {
+   "cost": 166.4,
+   "log2_P": -12.3,
+   "effective": 178.8
+  },
+  "96": {
+   "cost": 159.5,
+   "log2_P": -18.5,
+   "effective": 178.0
+  },
+  "128": {
+   "cost": 153.1,
+   "log2_P": -24.7,
+   "effective": 177.7
+  },
+  "192": {
+   "cost": 140.2,
+   "log2_P": -37.0,
+   "effective": 177.2
+  },
+  "256": {
+   "cost": 128.2,
+   "log2_P": -49.3,
+   "effective": 177.5
+  }
+ }
+}

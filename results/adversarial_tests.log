@@ -1,0 +1,46 @@
+PASS chi_exact_probability :: counts over the 256 byte values: {1: 16, -1: 16, 0: 224} -> P(+-1)=p/256 exactly
+PASS domain_tags_distinct_prefix_free :: 11 tags
+PASS s_and_e_streams_differ :: tag/j change the stream
+PASS dkg_equivocation_detected :: party 1 revealed a value that does not match its commitment (subset (1, 2, 3), seen by 2)
+PASS dkg_withholding_detected :: party 3 did not reveal its contribution for subset (1, 2, 3) (timeout) -> setup aborted, party 3 blamed  [T2 above tests equivocation; this one tests non-reveal. Liveness attack: abort + blame + retry, not a confidentiality break]
+PASS interop_mlkem1024_lib_sender :: 8/8 keys: threshold decapsulation == key produced by the cryptography library's MLKEM1024 encapsulate
+PASS merkle_inclusion_all :: 8/8
+PASS noise_matches_model :: empirical sd=64.2, model sd=61.2, max|noise|=247 (decryption limit q/4=832)
+PASS rogue_key_attack_works_WITHOUT_agreement_check :: 3/3 keys fully decrypted by the 2 corrupt parties alone (they know the whole secret)
+PASS rogue_key_attack_blocked_WITH_agreement_check :: subset (1, 2, 3): holders published different contributions -> pool rejected; blamed parties [1, 2]
+PASS identifiable_abort_blames_exactly_the_cheaters :: blamed=[1, 2]; honest party 3 not blamed
+PASS setup_succeeds_after_excluding_blamed :: fresh seeds, honest run accepted
+PASS agreement_check_accepts_honest_run :: no false abort
+PASS coalition_t_minus_1_fails :: coalition knows 9/10 components; the missing one(s) [(3, 4, 5)]; wrong message bits per key: [117, 133, 118, 131] of 256
+PASS unauthenticated_request_leaks_secret_component :: ONE crafted ciphertext to the honest holder of subset (3, 4, 5) returned the whole secret component of key 0 (all 1024 ternary coefficients). With t-1 corrupt parties knowing the rest, key 0 is fully broken -> requests MUST be authenticated and bound to the key lease
+PASS authenticated_service_refuses_forged_request :: bad request signature
+PASS request_signed_by_wrong_key_refused :: bad request signature
+PASS retry_same_ciphertext_ok :: cached partial answers, key already punctured
+PASS second_ciphertext_refused :: index already bound to a different ciphertext
+PASS forward_secrecy_after_burn :: party 1 compromised after use: cannot recompute seed of key 0 in any of its 6 subsets
+PASS forward_secrecy_state_has_no_root_or_burned_leaf :: 120 stored node seeds checked; subsets whose root/leaf-0 seed survived: []
+NOTE forward_secrecy_persistence_not_tested :: the spec requires the punctured tree to be written to disk BEFORE d_S is sent; this suite only checks the in-memory object
+PASS other_keys_unaffected :: party-1 state: 3840 bytes for 6 subsets, key 1 still derivable
+PASS ggm_puncture_consistent :: unpunctured indices evaluate identically after puncturing 5 and 77
+PASS ggm_punctured_points_unreachable :: state after 2 punctures: 800 bytes (depth 20)
+PASS modeA_rollback_double_sign_leaks :: LEAK
+PASS modeB_quorum_stops_rollback_double_sign :: refused: need 4 burn receipts, have 2  (model bound: corrupt + rolled-back parties <= t-1)
+PASS per_key_rho_distinct :: every key has its own A_i (no shared matrix across the pool: no multi-target amortisation of A-dependent precomputation)
+PASS tampered_ciphertext_rejected :: rejected
+PASS lying_holder_detected :: status=rejected (the FO check catches a wrong partial without identifying who)
+PASS retry_without_liar_succeeds :: status=ok
+NOTE note_rejected_attempt_binds_key :: a tampered ciphertext used up key 1 (holders bound it): DoS only for the leaseholder; lease gating limits who can do this
+PASS merkle_odd_leaf_not_duplicable :: promote-instead-of-duplicate: tree with a duplicated last leaf has a different root
+PASS merkle_wrong_index_rejected :: path of key 4 does not verify as key 3
+PASS merkle_wrong_count_rejected :: count/path length bound
+PASS merkle_modified_key_rejected :: 
+PASS pool_header_signature :: ML-DSA-65 signature over (pool id, level, n, t, p, count, rho, Merkle root): 3309 bytes
+PASS noise_distribution_matches_exact_convolution :: P(|noise|>k*sigma) empirical vs exact: 1s: 0.3225 vs 0.3232; 2s: 0.0421 vs 0.0452; 3s: 0.0024 vs 0.0023 over 10240 samples. The 2^-138 figure comes from the exact tail of the convolution, which cannot be sampled; this test only validates the bulk and the first three sigma.
+NOTE exact_failure_probability_this_config :: log2(256*P(|N|>q/4)) = -138.2 from the exact discrete convolution (not from sigma); model sd=62.9
+PASS 40_keys_different_responders :: 40/40 correct with responders {2,4,5}
+
+TOTAL 37 / 37 tests passed; 3 notes (not counted)
+
+real	0m9.906s
+user	0m10.526s
+sys	0m0.020s

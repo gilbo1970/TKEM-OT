@@ -1,0 +1,25 @@
+ML-KEM-512 core-SVP (ADPS16, 0.292b) {'usvp': 118.6, 'bdd': 119.4, 'bdd_hybrid': 119.4, 'dual_hybrid': 115.5} 14s
+ML-KEM-512 MATZOV (default) {'usvp': 143.8, 'bdd': 140.2, 'bdd_hybrid': 140.2, 'dual_hybrid': 139.7} 22s
+ML-KEM-768 core-SVP (ADPS16, 0.292b) {'usvp': 182.2, 'bdd': 183.1, 'bdd_hybrid': 183.1, 'dual_hybrid': 174.3} 24s
+ML-KEM-768 MATZOV (default) {'usvp': 204.9, 'bdd': 201.0, 'bdd_hybrid': 201.0, 'dual_hybrid': 196.4} 34s
+ML-KEM-1024 core-SVP (ADPS16, 0.292b) {'usvp': 255.2, 'bdd': 256.1, 'bdd_hybrid': 256.1, 'dual_hybrid': 241.8} 37s
+ML-KEM-1024 MATZOV (default) {'usvp': 275.1, 'bdd': 270.7, 'bdd_hybrid': 270.7, 'dual_hybrid': 262.0} 52s
+1024 3-of-5 p=16 (recommended)     core-SVP (ADPS16, 0.292b)  min=2^179.2 (dual_hybrid)  arora-gb=789.1  bkw=204.6  usvp=195.1  bdd=195.9  bdd_hybrid=192.2  bdd_mitm_hybrid=196.5  dual=201.8  dual_hybrid=179.2  dual_mitm_hybrid=360.1 [21s]
+1024 3-of-5 p=16 (recommended)     MATZOV (default)           min=2^200.2 (dual_hybrid)  arora-gb=789.1  bkw=204.6  usvp=217.5  bdd=213.8  bdd_hybrid=213.1  bdd_mitm_hybrid=205.5  dual=226.7  dual_hybrid=200.2  dual_mitm_hybrid=359.9 [21s]
+Algorithm functools.partial(<function dual_hybrid at 0x7f84daa75b20>, mitm_optimization=True, red_cost_model=<estimator.reduction.ADPS16 object at 0x7f84dac5c050>) on LWEParameters(n=768, q=3329, Xs=T(p=144, m=144, n=768), Xe=T(p=144, m=144, n=768), m=768, tag='768 2-of-3 p=48') failed with can only convert signed infinity to RR
+768 2-of-3 p=48                    core-SVP (ADPS16, 0.292b)  min=2^150.6 (dual_hybrid)  arora-gb=1220.1  bkw=203.0  usvp=159.1  bdd=160.1  bdd_hybrid=160.1  bdd_mitm_hybrid=233.2  dual=165.3  dual_hybrid=150.6 [23s]
+Algorithm functools.partial(<function dual_hybrid at 0x7f84daa75b20>, mitm_optimization=True, red_cost_model=<estimator.reduction.MATZOV object at 0x7f84dac5c590>) on LWEParameters(n=768, q=3329, Xs=T(p=144, m=144, n=768), Xe=T(p=144, m=144, n=768), m=768, tag='768 2-of-3 p=48') failed with can only convert signed infinity to RR
+768 2-of-3 p=48                    MATZOV (default)           min=2^172.7 (dual_hybrid)  arora-gb=1220.1  bkw=203.0  usvp=182.9  bdd=179.4  bdd_hybrid=179.4  bdd_mitm_hybrid=240.0  dual=190.7  dual_hybrid=172.7 [34s]
+768 3-of-5 p=18                    core-SVP (ADPS16, 0.292b)  min=2^129.4 (dual_hybrid)  arora-gb=642.8  bkw=167.7  usvp=139.6  bdd=140.6  bdd_hybrid=140.6  bdd_mitm_hybrid=154.5  dual=145.1  dual_hybrid=129.4  dual_mitm_hybrid=294.6 [15s]
+768 3-of-5 p=18                    MATZOV (default)           min=2^152.2 (dual_hybrid)  arora-gb=642.8  bkw=167.7  usvp=164.3  bdd=161.0  bdd_hybrid=161.0  bdd_mitm_hybrid=164.6  dual=170.9  dual_hybrid=152.2  dual_mitm_hybrid=294.2 [18s]
+1024 4-of-7 p=12                   core-SVP (ADPS16, 0.292b)  min=2^166.6 (bdd_hybrid)  arora-gb=524.5  bkw=191.8  usvp=188.0  bdd=189.0  bdd_hybrid=166.6  bdd_mitm_hybrid=169.7  dual=194.5  dual_hybrid=173.5  dual_mitm_hybrid=292.5 [17s]
+1024 4-of-7 p=12                   MATZOV (default)           min=2^178.3 (bdd_mitm_hybrid)  arora-gb=524.5  bkw=191.8  usvp=210.9  bdd=207.3  bdd_hybrid=186.9  bdd_mitm_hybrid=178.3  dual=219.8  dual_hybrid=195.2  dual_mitm_hybrid=292.2 [20s]
+768 3-of-5 p=13 (v1, rejected)     core-SVP (ADPS16, 0.292b)  min=2^123.9 (bdd_hybrid)  arora-gb=427.5  bkw=155.8  usvp=133.7  bdd=134.7  bdd_hybrid=123.9  bdd_mitm_hybrid=132.3  dual=139.0  dual_hybrid=124.7  dual_mitm_hybrid=233.0 [11s]
+768 3-of-5 p=13 (v1, rejected)     MATZOV (default)           min=2^141.7 (bdd_mitm_hybrid)  arora-gb=427.5  bkw=155.8  usvp=158.7  bdd=155.6  bdd_hybrid=145.1  bdd_mitm_hybrid=141.7  dual=165.1  dual_hybrid=148.3  dual_mitm_hybrid=232.6 [13s]
+weak-key w=128 (mean-0sd): cost 2^179.2, P(w'<=w)=2^-0.9, effective 2^180.2
+weak-key w=117 (mean-1sd): cost 2^178.7, P(w'<=w)=2^-2.6, effective 2^181.3
+weak-key w=106 (mean-2sd): cost 2^176.8, P(w'<=w)=2^-5.7, effective 2^182.5
+weak-key w=96 (mean-3sd): cost 2^168.6, P(w'<=w)=2^-9.9, effective 2^178.6
+weak-key w=85 (mean-4sd): cost 2^158.7, P(w'<=w)=2^-16.4, effective 2^175.1
+weak-key w=77 (mean-4.75sd): cost 2^151.1, P(w'<=w)=2^-22.4, effective 2^173.5
+done

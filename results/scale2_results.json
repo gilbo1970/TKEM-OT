@@ -1,0 +1,79 @@
+[
+ {
+  "n": 5,
+  "t": 3,
+  "p_per_party": 30.0,
+  "fail_log2": -147.8,
+  "coalition_var": 0.703,
+  "coalition_bits": 241.3,
+  "replicated_M": 10,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 6144
+ },
+ {
+  "n": 7,
+  "t": 4,
+  "p_per_party": 24.75,
+  "fail_log2": -128.3,
+  "coalition_var": 0.773,
+  "coalition_bits": 245.0,
+  "replicated_M": 35,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 9216
+ },
+ {
+  "n": 9,
+  "t": 5,
+  "p_per_party": 19.25,
+  "fail_log2": -128.1,
+  "coalition_var": 0.752,
+  "coalition_bits": 243.8,
+  "replicated_M": 126,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 12288
+ },
+ {
+  "n": 11,
+  "t": 6,
+  "p_per_party": 15.5,
+  "fail_log2": -130.0,
+  "coalition_var": 0.727,
+  "coalition_bits": 242.4,
+  "replicated_M": 462,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 15360
+ },
+ {
+  "n": 13,
+  "t": 7,
+  "p_per_party": 13.25,
+  "fail_log2": -128.6,
+  "coalition_var": 0.725,
+  "coalition_bits": 242.4,
+  "replicated_M": 1716,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 18432
+ },
+ {
+  "n": 17,
+  "t": 9,
+  "p_per_party": 10.0,
+  "fail_log2": -130.1,
+  "coalition_var": 0.703,
+  "coalition_bits": 241.3,
+  "replicated_M": 24310,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 24576
+ },
+ {
+  "n": 25,
+  "t": 13,
+  "p_per_party": 6.75,
+  "fail_log2": -130.9,
+  "coalition_var": 0.686,
+  "coalition_bits": 240.9,
+  "replicated_M": 5200300,
+  "shamir_share_bytes_per_key": 1536,
+  "shamir_setup_bytes_per_key_per_dealer": 36864
+ }
+]

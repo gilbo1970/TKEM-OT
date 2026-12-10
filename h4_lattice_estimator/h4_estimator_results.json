@@ -1,0 +1,726 @@
+{
+ "estimator_commit": "67e4e7d Fri Nov 27 14:42:27 2026 +0000",
+ "configs": {
+  "1024 3-of-5 p=16 (recommended)": {
+   "k": 4,
+   "p": 16,
+   "M": 10,
+   "n": 1024,
+   "hw": 128,
+   "self_estimate": 177,
+   "sigma": 0.3535533905932738,
+   "core-SVP (ADPS16, 0.292b)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 789.1494068910882,
+      "beta": null,
+      "zeta": 737,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 204.6083145128397,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 195.05599999999998,
+      "beta": 668,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 195.91737498722878,
+      "beta": 668,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 192.22001934732165,
+      "beta": 542,
+      "zeta": 320,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 196.47617464524427,
+      "beta": 490,
+      "zeta": 548,
+      "h1": null
+     },
+     "dual": {
+      "rop": 201.772,
+      "beta": 691,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 179.23882143677108,
+      "beta": 610,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 360.0884570034862,
+      "beta": 47,
+      "zeta": 1006,
+      "h1": null
+     }
+    },
+    "min": 179.2,
+    "best": "dual_hybrid"
+   },
+   "MATZOV (default)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 789.1494068910882,
+      "beta": null,
+      "zeta": 737,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 204.6083145128397,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 217.54577785183892,
+      "beta": 668,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 213.83694111541206,
+      "beta": 651,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 213.0684834377029,
+      "beta": 553,
+      "zeta": 204,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 205.4806506287464,
+      "beta": 451,
+      "zeta": 578,
+      "h1": null
+     },
+     "dual": {
+      "rop": 226.68625739103646,
+      "beta": 697,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 200.20001455445592,
+      "beta": 599,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 359.8568388630127,
+      "beta": 47,
+      "zeta": 1003,
+      "h1": null
+     }
+    },
+    "min": 200.2,
+    "best": "dual_hybrid"
+   }
+  },
+  "768 2-of-3 p=48": {
+   "k": 3,
+   "p": 48,
+   "M": 3,
+   "n": 768,
+   "hw": 288,
+   "self_estimate": 158,
+   "sigma": 0.6123724356957945,
+   "core-SVP (ADPS16, 0.292b)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 1220.1134443625563,
+      "beta": null,
+      "zeta": 364,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 202.9883921787628,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 159.14,
+      "beta": 545,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 160.14,
+      "beta": 545,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 160.14,
+      "beta": 545,
+      "zeta": 0,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 233.19654350743042,
+      "beta": 545,
+      "zeta": 252,
+      "h1": null
+     },
+     "dual": {
+      "rop": 165.272,
+      "beta": 566,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 150.6494814268657,
+      "beta": 515,
+      "zeta": 20,
+      "h1": null
+     }
+    },
+    "min": 150.6,
+    "best": "dual_hybrid"
+   },
+   "MATZOV (default)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 1220.1134443625563,
+      "beta": null,
+      "zeta": 364,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 202.9883921787628,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 182.9270850494366,
+      "beta": 545,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 179.35925733607488,
+      "beta": 529,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 179.38719806087227,
+      "beta": 529,
+      "zeta": 0,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 239.99617400213577,
+      "beta": 545,
+      "zeta": 273,
+      "h1": null
+     },
+     "dual": {
+      "rop": 190.74803665753217,
+      "beta": 569,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 172.74417229525005,
+      "beta": 504,
+      "zeta": 30,
+      "h1": null
+     }
+    },
+    "min": 172.7,
+    "best": "dual_hybrid"
+   }
+  },
+  "768 3-of-5 p=18": {
+   "k": 3,
+   "p": 18,
+   "M": 10,
+   "n": 768,
+   "hw": 108,
+   "self_estimate": 139,
+   "sigma": 0.375,
+   "core-SVP (ADPS16, 0.292b)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 642.8419350425197,
+      "beta": null,
+      "zeta": 546,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 167.6575548888617,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 139.576,
+      "beta": 478,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 140.576,
+      "beta": 478,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 140.576,
+      "beta": 478,
+      "zeta": 0,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 154.4890310288597,
+      "beta": 383,
+      "zeta": 375,
+      "h1": null
+     },
+     "dual": {
+      "rop": 145.12400000000008,
+      "beta": 497,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 129.3742219857672,
+      "beta": 441,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 294.6404214770339,
+      "beta": 47,
+      "zeta": 747,
+      "h1": null
+     }
+    },
+    "min": 129.4,
+    "best": "dual_hybrid"
+   },
+   "MATZOV (default)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 642.8419350425197,
+      "beta": null,
+      "zeta": 546,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 167.6575548888617,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 164.29210985683176,
+      "beta": 478,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 160.99141803318008,
+      "beta": 463,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 161.0119145189854,
+      "beta": 463,
+      "zeta": 0,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 164.560749842669,
+      "beta": 339,
+      "zeta": 405,
+      "h1": null
+     },
+     "dual": {
+      "rop": 170.94062946990582,
+      "beta": 498,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 152.18889576102302,
+      "beta": 430,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 294.19451641085857,
+      "beta": 47,
+      "zeta": 746,
+      "h1": null
+     }
+    },
+    "min": 152.2,
+    "best": "dual_hybrid"
+   }
+  },
+  "1024 4-of-7 p=12": {
+   "k": 4,
+   "p": 12,
+   "M": 35,
+   "n": 1024,
+   "hw": 96,
+   "self_estimate": 133,
+   "sigma": 0.30618621784789724,
+   "core-SVP (ADPS16, 0.292b)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 524.4545169610682,
+      "beta": null,
+      "zeta": 861,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 191.8316141454223,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 188.048,
+      "beta": 644,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 189.048,
+      "beta": 644,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 166.62990438454756,
+      "beta": 433,
+      "zeta": 474,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 169.72473677515438,
+      "beta": 412,
+      "zeta": 599,
+      "h1": null
+     },
+     "dual": {
+      "rop": 194.47199999999998,
+      "beta": 666,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 173.48640195641013,
+      "beta": 594,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 292.54403997050326,
+      "beta": 45,
+      "zeta": 1000,
+      "h1": null
+     }
+    },
+    "min": 166.6,
+    "best": "bdd_hybrid"
+   },
+   "MATZOV (default)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 524.4545169610682,
+      "beta": null,
+      "zeta": 861,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 191.8316141454223,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 210.8951620957031,
+      "beta": 644,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 207.34737154766862,
+      "beta": 629,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 186.90159621325046,
+      "beta": 436,
+      "zeta": 499,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 178.32692665362657,
+      "beta": 373,
+      "zeta": 632,
+      "h1": null
+     },
+     "dual": {
+      "rop": 219.7922696581159,
+      "beta": 672,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 195.23621869240867,
+      "beta": 583,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 292.20872970428144,
+      "beta": 47,
+      "zeta": 999,
+      "h1": null
+     }
+    },
+    "min": 178.3,
+    "best": "bdd_mitm_hybrid"
+   }
+  },
+  "768 3-of-5 p=13 (v1, rejected)": {
+   "k": 3,
+   "p": 13,
+   "M": 10,
+   "n": 768,
+   "hw": 78,
+   "self_estimate": 114,
+   "sigma": 0.31868871959954903,
+   "core-SVP (ADPS16, 0.292b)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 427.5459941260953,
+      "beta": null,
+      "zeta": 635,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 155.79033945230324,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 133.736,
+      "beta": 458,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 134.736,
+      "beta": 458,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 123.89509088441217,
+      "beta": 326,
+      "zeta": 313,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 132.25889104941447,
+      "beta": 316,
+      "zeta": 418,
+      "h1": null
+     },
+     "dual": {
+      "rop": 138.99200000000042,
+      "beta": 476,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 124.6950000726747,
+      "beta": 427,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 232.9551688495338,
+      "beta": 47,
+      "zeta": 736,
+      "h1": null
+     }
+    },
+    "min": 123.9,
+    "best": "bdd_hybrid"
+   },
+   "MATZOV (default)": {
+    "attacks": {
+     "arora-gb": {
+      "rop": 427.5459941260953,
+      "beta": null,
+      "zeta": 635,
+      "h1": null
+     },
+     "bkw": {
+      "rop": 155.79033945230324,
+      "beta": null,
+      "zeta": null,
+      "h1": null
+     },
+     "usvp": {
+      "rop": 158.73376524350337,
+      "beta": 458,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd": {
+      "rop": 155.55758158439147,
+      "beta": 443,
+      "zeta": null,
+      "h1": null
+     },
+     "bdd_hybrid": {
+      "rop": 145.08767561557062,
+      "beta": 310,
+      "zeta": 355,
+      "h1": null
+     },
+     "bdd_mitm_hybrid": {
+      "rop": 141.65713304110528,
+      "beta": 272,
+      "zeta": 453,
+      "h1": null
+     },
+     "dual": {
+      "rop": 165.05693825490005,
+      "beta": 477,
+      "zeta": null,
+      "h1": null
+     },
+     "dual_hybrid": {
+      "rop": 148.25236007634382,
+      "beta": 416,
+      "zeta": 0,
+      "h1": null
+     },
+     "dual_mitm_hybrid": {
+      "rop": 232.59280921474837,
+      "beta": 47,
+      "zeta": 738,
+      "h1": null
+     }
+    },
+    "min": 141.7,
+    "best": "bdd_mitm_hybrid"
+   }
+  }
+ },
+ "calibration": {
+  "ML-KEM-512": {
+   "core-SVP (ADPS16, 0.292b)": {
+    "usvp": 118.6,
+    "bdd": 119.4,
+    "bdd_hybrid": 119.4,
+    "dual_hybrid": 115.5
+   },
+   "MATZOV (default)": {
+    "usvp": 143.8,
+    "bdd": 140.2,
+    "bdd_hybrid": 140.2,
+    "dual_hybrid": 139.7
+   }
+  },
+  "ML-KEM-768": {
+   "core-SVP (ADPS16, 0.292b)": {
+    "usvp": 182.2,
+    "bdd": 183.1,
+    "bdd_hybrid": 183.1,
+    "dual_hybrid": 174.3
+   },
+   "MATZOV (default)": {
+    "usvp": 204.9,
+    "bdd": 201.0,
+    "bdd_hybrid": 201.0,
+    "dual_hybrid": 196.4
+   }
+  },
+  "ML-KEM-1024": {
+   "core-SVP (ADPS16, 0.292b)": {
+    "usvp": 255.2,
+    "bdd": 256.1,
+    "bdd_hybrid": 256.1,
+    "dual_hybrid": 241.8
+   },
+   "MATZOV (default)": {
+    "usvp": 275.1,
+    "bdd": 270.7,
+    "bdd_hybrid": 270.7,
+    "dual_hybrid": 262.0
+   }
+  }
+ },
+ "weak_keys": {
+  "128": {
+   "z": 0,
+   "cost": 179.2,
+   "log2_P": -0.9,
+   "effective": 180.2,
+   "within_pool": true
+  },
+  "117": {
+   "z": 1,
+   "cost": 178.7,
+   "log2_P": -2.6,
+   "effective": 181.3,
+   "within_pool": true
+  },
+  "106": {
+   "z": 2,
+   "cost": 176.8,
+   "log2_P": -5.7,
+   "effective": 182.5,
+   "within_pool": true
+  },
+  "96": {
+   "z": 3,
+   "cost": 168.6,
+   "log2_P": -9.9,
+   "effective": 178.6,
+   "within_pool": true
+  },
+  "85": {
+   "z": 4,
+   "cost": 158.7,
+   "log2_P": -16.4,
+   "effective": 175.1,
+   "within_pool": true
+  },
+  "77": {
+   "z": 4.75,
+   "cost": 151.1,
+   "log2_P": -22.4,
+   "effective": 173.5,
+   "within_pool": false
+  }
+ }
+}
